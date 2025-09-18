@@ -1,0 +1,89 @@
+{
+  "info": {
+    "_postman_id": "c2a9f7f6-5a6b-4a9c-9b77-aaa000111222",
+    "name": "Library Management System API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Library Management System REST APIs."
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"alice@example.com\",\n  \"role\": \"USER\"\n}" },
+            "description": "Register a new user"
+          },
+          "response": [
+            { "name": "201 Created", "status": "Created", "code": 201, "body": "{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"email\": \"alice@example.com\",\n  \"role\": \"USER\"\n}" },
+            { "name": "400 Bad Request (validation)", "status": "Bad Request", "code": 400, "body": "{\n  \"status\": 400,\n  \"errors\": {\"email\": \"must be a well-formed email address\"}\n}" }
+          ]
+        },
+        {
+          "name": "Get Borrow History",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/users/1/borrows", "host": ["{{baseUrl}}"], "path": ["api", "users", "1", "borrows"] }, "description": "Get borrow history for a user" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  {\n    \"id\": 10,\n    \"user\": { \"id\": 1 },\n    \"book\": { \"id\": 5 },\n    \"borrowDate\": \"2025-01-01T10:00:00\",\n    \"returnDate\": null\n  }\n]" } ]
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Add Book",
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Effective Java\",\n  \"author\": \"Joshua Bloch\",\n  \"availableCopies\": 5\n}" }, "description": "Create a new book (ADMIN by convention)" },
+          "response": [ { "name": "201 Created", "status": "Created", "code": 201, "body": "{\n  \"id\": 5,\n  \"title\": \"Effective Java\",\n  \"author\": \"Joshua Bloch\",\n  \"availableCopies\": 5\n}" } ]
+        },
+        {
+          "name": "List Books",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/books", "host": ["{{baseUrl}}"], "path": ["api", "books"] }, "description": "Get all books" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  {\"id\": 5, \"title\": \"Effective Java\", \"author\": \"Joshua Bloch\", \"availableCopies\": 5}\n]" } ]
+        },
+        {
+          "name": "Search Books (by title)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/books/search?title=Java", "host": ["{{baseUrl}}"], "path": ["api", "books", "search"], "query": [ { "key": "title", "value": "Java" } ] }, "description": "Search books by title/author" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  {\"id\": 5, \"title\": \"Effective Java\", \"author\": \"Joshua Bloch\", \"availableCopies\": 5}\n]" } ]
+        },
+        {
+          "name": "Update Book",
+          "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/api/books/5", "host": ["{{baseUrl}}"], "path": ["api", "books", "5"] }, "body": { "mode": "raw", "raw": "{\n  \"title\": \"Effective Java (3rd Edition)\",\n  \"author\": \"Joshua Bloch\",\n  \"availableCopies\": 4\n}" }, "description": "Update a book by id" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"id\": 5,\n  \"title\": \"Effective Java (3rd Edition)\",\n  \"author\": \"Joshua Bloch\",\n  \"availableCopies\": 4\n}" } ]
+        },
+        {
+          "name": "Delete Book",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/books/5", "host": ["{{baseUrl}}"], "path": ["api", "books", "5"] }, "description": "Delete a book by id" },
+          "response": [ { "name": "204 No Content", "status": "No Content", "code": 204, "body": "" } ]
+        }
+      ]
+    },
+    {
+      "name": "Borrow",
+      "item": [
+        {
+          "name": "Borrow Book",
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/api/borrow/5", "host": ["{{baseUrl}}"], "path": ["api", "borrow", "5"] }, "body": { "mode": "raw", "raw": "{\n  \"userId\": 1\n}" }, "description": "Borrow a book by bookId for a userId" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"id\": 11,\n  \"user\": {\"id\": 1},\n  \"book\": {\"id\": 5},\n  \"borrowDate\": \"2025-01-01T12:00:00\",\n  \"returnDate\": null\n}" } ]
+        },
+        {
+          "name": "Return Book",
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{baseUrl}}/api/return/5", "host": ["{{baseUrl}}"], "path": ["api", "return", "5"] }, "body": { "mode": "raw", "raw": "{\n  \"userId\": 1\n}" }, "description": "Return a book by bookId for a userId" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"id\": 11,\n  \"user\": {\"id\": 1},\n  \"book\": {\"id\": 5},\n  \"borrowDate\": \"2025-01-01T12:00:00\",\n  \"returnDate\": \"2025-01-05T16:30:00\"\n}" } ]
+        },
+        {
+          "name": "Borrow History",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/users/1/borrows", "host": ["{{baseUrl}}"], "path": ["api", "users", "1", "borrows"] }, "description": "View borrow history of a user" },
+          "response": [ { "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  {\n    \"id\": 11,\n    \"user\": {\"id\": 1},\n    \"book\": {\"id\": 5},\n    \"borrowDate\": \"2025-01-01T12:00:00\",\n    \"returnDate\": \"2025-01-05T16:30:00\"\n  }\n]" } ]
+        }
+      ]
+    }
+  ],
+  "variable": [ { "key": "baseUrl", "value": "http://localhost:8080" } ]
+}
+
+
